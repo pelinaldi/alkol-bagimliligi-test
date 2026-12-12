@@ -44,6 +44,14 @@
     }
     header h1 { font-size: 1.3rem; font-weight: 700; }
     header p { font-size: 0.9rem; opacity: 0.9; margin-top: 2px; }
+    .status-pill {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
     .nav-tabs {
       display: flex;
       gap: 8px;
@@ -140,11 +148,11 @@
     .option-label:hover { background: var(--accent); }
     .option-label input { margin-top: 4px; accent-color: var(--primary); }
     .btn {
-      padding: 11px 20px;
+      padding: 10px 18px;
       border: none;
       border-radius: 10px;
       font-weight: 600;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
       transition: opacity 0.15s;
     }
@@ -160,6 +168,7 @@
     }
     .alert-info { background: var(--accent); color: var(--primary); border: 1px solid #bae6fd; }
     .alert-success { background: var(--success-bg); color: var(--success); border: 1px solid #bbf7d0; }
+    .alert-warn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
     .review-item {
       padding: 12px;
       border-radius: 8px;
@@ -285,6 +294,28 @@
       gap: 10px;
       margin-top: 14px;
     }
+    details.setup-box {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #fafcfd;
+    }
+    details.setup-box summary {
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    pre.code-block {
+      margin-top: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
     .hidden { display: none; }
     @media (max-width: 600px) {
       header h1 { font-size: 1.1rem; }
@@ -299,6 +330,7 @@
         <h1>Alkol Bağımlılığı ve Hemşirelik Yaklaşımı</h1>
         <p>Ön Test — Eğitim — Son Test &amp; Genel Durum Değerlendirme Sistemi</p>
       </div>
+      <div class="status-pill" id="sync-status">Mod: Yerel Tarayıcı (Bağlantı Bekliyor)</div>
     </header>
 
     <div class="nav-tabs" id="navTabs">
@@ -316,7 +348,7 @@
         <input type="text" id="pre-user" placeholder="Örn: OGR-42" />
       </div>
       <div id="pre-questions"></div>
-      <button class="btn btn-primary" onclick="submitQuiz('pre')">Ön Testi Gönder</button>
+      <button class="btn btn-primary" id="btn-submit-pre" onclick="submitQuiz('pre')">Ön Testi Gönder</button>
       <div id="pre-result"></div>
     </section>
 
@@ -329,15 +361,80 @@
         <input type="text" id="post-user" placeholder="Örn: OGR-42" />
       </div>
       <div id="post-questions"></div>
-      <button class="btn btn-primary" onclick="submitQuiz('post')">Son Testi Gönder ve Sonucumu Gör</button>
+      <button class="btn btn-primary" id="btn-submit-post" onclick="submitQuiz('post')">Son Testi Gönder ve Sonucumu Gör</button>
       <div id="post-result"></div>
     </section>
 
     <!-- DASHBOARD VIEW -->
     <section id="view-dashboard" class="hidden">
       <div class="card">
+        <h2>Ortak Veri Bağlantısı (70–100 Kişilik Canlı Toplama)</h2>
+        <p class="subtitle">Tüm öğrencilerin telefonlarından gönderdiği yanıtların tek ekranda birleşmesi için Google E-Tablolar + Apps Script Web Uygulaması URL'sini aşağıya girin.</p>
+        <div class="input-group" style="max-width: 100%; margin-bottom: 10px;">
+          <label for="webhook-url">Google Apps Script Web App URL</label>
+          <input type="url" id="webhook-url" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="toolbar" style="margin-top: 8px;">
+          <button class="btn btn-primary" onclick="saveWebhookUrl()">Bağlantıyı Kaydet</button>
+          <button class="btn btn-secondary" onclick="syncFromCloud()">Buluttan Verileri Çek</button>
+          <button class="btn btn-secondary" onclick="loadDemoData()">Demo Verisi Yükle (75 Kişi)</button>
+          <button class="btn btn-danger" onclick="resetAllData()">Yerel Verileri Sıfırla</button>
+        </div>
+        <div id="connection-notice" class="alert alert-warn" style="margin-top:12px;">
+          Şu an ortak veritabanı URL'si tanımlı değil. Öğrenciler kendi cihazlarında doldurur; URL bağladığınızda tüm 70–100 öğrencinin yanıtı ortak tabloda birleşir.
+        </div>
+
+        <details class="setup-box">
+          <summary>2 Dakikada Ortak E-Tablo Bağlantısı Nasıl Kurulur? (Apps Script Kodu)</summary>
+          <p style="font-size:0.86rem; color:var(--muted); margin-top:8px;">
+            1. Yeni bir Google E-Tablo açın → <strong>Uzantılar → Apps Script</strong> yoluna girin.<br/>
+            2. Aşağıdaki kodu yapıştırıp kaydedin → <strong>Dağıt → Yeni dağıtım → Web uygulaması</strong> seçin (Erişim: <strong>Herkes</strong>).<br/>
+            3. Oluşan URL'yi yukarıdaki alana yapıştırıp <strong>Bağlantıyı Kaydet</strong> butonuna basın.
+          </p>
+          <pre class="code-block">const SHEET_ID = SpreadsheetApp.getActiveSpreadsheet().getId();
+
+function doGet(e) {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const data = { pre: readSheet(ss, "pre"), post: readSheet(ss, "post") };
+  return ContentService.createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const payload = JSON.parse(e.postData.contents);
+  const mode = payload.mode === "post" ? "post" : "pre";
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const sh = ss.getSheetByName(mode) || ss.insertSheet(mode);
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(["timestamp", "user", "score", "answersJson"]);
+  }
+  sh.appendRow([
+    payload.timestamp || new Date().toISOString(),
+    payload.user || "Anonim",
+    payload.score || 0,
+    JSON.stringify(payload.answers || [])
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function readSheet(ss, name) {
+  const sh = ss.getSheetByName(name);
+  if (!sh || sh.getLastRow() &lt; 2) return [];
+  const vals = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues();
+  return vals.map(r =&gt; ({
+    timestamp: r[0],
+    user: r[1],
+    score: Number(r[2] || 0),
+    answers: JSON.parse(r[3] || "[]")
+  }));
+}</pre>
+        </details>
+      </div>
+
+      <div class="card">
         <h2>QR Kod Erişimi (Öğrenci Telefonları İçin)</h2>
-        <p class="subtitle">Sayfa internette yayına alındığında aşağıdaki QR kodlar doğrudan ilgili test ekranını açar.</p>
+        <p class="subtitle">Sayfa yayında olduğunda aşağıdaki QR kodlar öğrencilerin telefonunda doğrudan ilgili test ekranını açar.</p>
         <div class="qr-grid">
           <div class="qr-box">
             <h3>Ön Test QR Kodu</h3>
@@ -349,10 +446,6 @@
             <div class="qr-holder" id="qr-post"></div>
             <div class="qr-url" id="url-post"></div>
           </div>
-        </div>
-        <div class="toolbar">
-          <button class="btn btn-secondary" onclick="loadDemoData()">Demo Verisi Yükle (75 Kişi)</button>
-          <button class="btn btn-danger" onclick="resetAllData()">Tüm Verileri Sıfırla</button>
         </div>
       </div>
 
@@ -522,7 +615,46 @@
       }
     ];
 
-    const STORAGE_KEY = "alkol_egitim_test_verileri_v1";
+    // İsterseniz buraya doğrudan kendi Google Apps Script Web App URL'nizi yazabilirsiniz:
+    const DEFAULT_WEBHOOK_URL = "";
+
+    const STORAGE_KEY = "alkol_egitim_test_verileri_v2";
+    const WEBHOOK_KEY = "alkol_egitim_webhook_url_v1";
+
+    function getWebhookUrl() {
+      const saved = localStorage.getItem(WEBHOOK_KEY);
+      return (saved !== null ? saved : DEFAULT_WEBHOOK_URL).trim();
+    }
+
+    function updateConnectionUI() {
+      const url = getWebhookUrl();
+      const inputEl = document.getElementById("webhook-url");
+      if (inputEl && inputEl.value !== url) inputEl.value = url;
+
+      const pill = document.getElementById("sync-status");
+      const notice = document.getElementById("connection-notice");
+
+      if (url) {
+        pill.textContent = "Mod: Ortak Bulut Bağlantılı";
+        if (notice) {
+          notice.className = "alert alert-success";
+          notice.innerHTML = "<strong>Ortak bağlantı aktif:</strong> Öğrenci yanıtları ortak tabloya gönderilir ve 'Buluttan Verileri Çek' ile tüm katılımcılar görüntülenebilir.";
+        }
+      } else {
+        pill.textContent = "Mod: Yerel Tarayıcı";
+        if (notice) {
+          notice.className = "alert alert-warn";
+          notice.innerHTML = "<strong>Yerel mod:</strong> Ortak veritabanı URL'si girilmedi. 70–100 kişinin yanıtını tek ekranda toplamak için yukarıdaki kurulum adımından Web App URL'sini ekleyin.";
+        }
+      }
+    }
+
+    function saveWebhookUrl() {
+      const val = (document.getElementById("webhook-url").value || "").trim();
+      localStorage.setItem(WEBHOOK_KEY, val);
+      updateConnectionUI();
+      if (val) syncFromCloud();
+    }
 
     function getStore() {
       try {
@@ -534,6 +666,42 @@
 
     function saveStore(data) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    async function syncFromCloud() {
+      const url = getWebhookUrl();
+      if (!url) {
+        alert("Önce geçerli bir Google Apps Script Web App URL'si kaydedin.");
+        return;
+      }
+      try {
+        const res = await fetch(url, { method: "GET" });
+        const json = await res.json();
+        const normalized = {
+          pre: Array.isArray(json.pre) ? json.pre : [],
+          post: Array.isArray(json.post) ? json.post : []
+        };
+        saveStore(normalized);
+        renderDashboard();
+      } catch (err) {
+        alert("Buluttan veri çekilemedi. Web App erişiminin 'Herkes' (Anyone) olduğundan emin olun.");
+      }
+    }
+
+    async function sendToCloud(record) {
+      const url = getWebhookUrl();
+      if (!url) return false;
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(record)
+        });
+        return true;
+      } catch (err) {
+        return false;
+      }
     }
 
     function renderQuestions(mode) {
@@ -553,7 +721,7 @@
       `).join("");
     }
 
-    function submitQuiz(mode) {
+    async function submitQuiz(mode) {
       const answers = [];
       for (let i = 0; i < QUESTIONS.length; i++) {
         const checked = document.querySelector(`input[name="${mode}-q-${i}"]:checked`);
@@ -570,20 +738,29 @@
         if (ans === QUESTIONS[idx].correct) score++;
       });
 
-      const store = getStore();
-      store[mode].push({
+      const entry = {
+        mode,
         user,
         answers,
         score,
         timestamp: new Date().toISOString()
-      });
+      };
+
+      const store = getStore();
+      store[mode].push(entry);
       saveStore(store);
 
+      const sentCloud = await sendToCloud(entry);
+
       const resDiv = document.getElementById(mode + "-result");
+      const cloudNote = sentCloud
+        ? "<br/><small>Yanıtınız ortak veri tablosuna iletildi.</small>"
+        : "<br/><small>Yanıtınız bu cihazda kaydedildi.</small>";
+
       if (mode === "pre") {
         resDiv.innerHTML = `
           <div class="alert alert-info">
-            <strong>Ön test yanıtlarınız kaydedildi!</strong><br/>
+            <strong>Ön test yanıtlarınız kaydedildi!</strong>${cloudNote}<br/>
             Sunum, role-play ve demonstrasyon uygulamaları tamamlandıktan sonra <strong>2. Son Test</strong> sekmesinden değerlendirmeye katılabilirsiniz.
           </div>
         `;
@@ -591,7 +768,7 @@
         const pct = ((score / QUESTIONS.length) * 100).toFixed(1);
         resDiv.innerHTML = `
           <div class="alert alert-success">
-            <strong>Son Test Tamamlandı!</strong> Toplam Puanınız: <strong>${score} / ${QUESTIONS.length} (%${pct})</strong>
+            <strong>Son Test Tamamlandı!</strong> Toplam Puanınız: <strong>${score} / ${QUESTIONS.length} (%${pct})</strong>${cloudNote}
           </div>
           ${QUESTIONS.map((q, idx) => {
             const isOk = answers[idx] === q.correct;
@@ -618,10 +795,10 @@
       const postCount = postList.length;
 
       const preAvgPct = preCount
-        ? (preList.reduce((acc, item) => acc + item.score, 0) / (preCount * QUESTIONS.length)) * 100
+        ? (preList.reduce((acc, item) => acc + Number(item.score || 0), 0) / (preCount * QUESTIONS.length)) * 100
         : 0;
       const postAvgPct = postCount
-        ? (postList.reduce((acc, item) => acc + item.score, 0) / (postCount * QUESTIONS.length)) * 100
+        ? (postList.reduce((acc, item) => acc + Number(item.score || 0), 0) / (postCount * QUESTIONS.length)) * 100
         : 0;
       const diffPct = postAvgPct - preAvgPct;
 
@@ -637,8 +814,8 @@
       let barsHtml = "";
 
       QUESTIONS.forEach((q, idx) => {
-        const preCorrect = preList.filter(item => item.answers[idx] === q.correct).length;
-        const postCorrect = postList.filter(item => item.answers[idx] === q.correct).length;
+        const preCorrect = preList.filter(item => Array.isArray(item.answers) && item.answers[idx] === q.correct).length;
+        const postCorrect = postList.filter(item => Array.isArray(item.answers) && item.answers[idx] === q.correct).length;
 
         const preQ = preCount ? (preCorrect / preCount) * 100 : 0;
         const postQ = postCount ? (postCorrect / postCount) * 100 : 0;
@@ -730,6 +907,7 @@
         btn.classList.toggle("active", btn.dataset.view === view);
       });
       if (view === "dashboard") {
+        updateConnectionUI();
         renderDashboard();
         generateQRCodes();
       }
@@ -738,6 +916,7 @@
     // Init
     renderQuestions("pre");
     renderQuestions("post");
+    updateConnectionUI();
     renderDashboard();
 
     const params = new URLSearchParams(window.location.search);
