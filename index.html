@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alkol Bağımlılığı — Ön Test / Son Test & Genel Durum</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3f7f8;
+      --card: #ffffff;
+      --primary: #1f4e5f;
+      --primary-light: #2e6f83;
+      --accent: #e6f1f4;
+      --text: #1a202c;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --slate: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px 24px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.3rem; font-weight: 700; }
+    header p { font-size: 0.9rem; opacity: 0.9; margin-top: 2px; }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .nav-btn {
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      font-size: 1.12rem;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .input-group {
+      margin-bottom: 16px;
+      max-width: 340px;
+    }
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--primary);
+    }
+    .input-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .question-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #fafcfd;
+    }
+    .q-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-size: 0.98rem;
+    }
+    .q-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    .options { display: flex; flex-direction: column; gap: 8px; }
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.93rem;
+      transition: background 0.12s;
+    }
+    .option-label:hover { background: var(--accent); }
+    .option-label input { margin-top: 4px; accent-color: var(--primary); }
+    .btn {
+      padding: 11px 20px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--accent); color: var(--primary); border: 1px solid var(--primary-light); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    .alert {
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-top: 14px;
+      font-size: 0.93rem;
+    }
+    .alert-info { background: var(--accent); color: var(--primary); border: 1px solid #bae6fd; }
+    .alert-success { background: var(--success-bg); color: var(--success); border: 1px solid #bbf7d0; }
+    .review-item {
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.9rem;
+    }
+    .review-item.correct { border-left: 4px solid var(--success); }
+    .review-item.wrong { border-left: 4px solid var(--danger); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--accent);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-top: 4px; }
+    .kpi-sub { font-size: 0.82rem; color: var(--success); font-weight: 600; margin-top: 2px; }
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .qr-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      background: #fafcfd;
+    }
+    .qr-box h3 { font-size: 1rem; color: var(--primary); margin-bottom: 6px; }
+    .qr-holder {
+      display: flex;
+      justify-content: center;
+      margin: 12px 0;
+    }
+    .qr-url {
+      font-size: 0.78rem;
+      color: var(--muted);
+      word-break: break-all;
+      background: #fff;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+    tr:nth-child(even) { background: #f8fafc; }
+    .center { text-align: center; }
+    .badge-up {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      background: var(--success-bg);
+      color: var(--success);
+    }
+    .chart-wrap { margin-top: 18px; }
+    .bar-row { margin-bottom: 12px; }
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .bar-track {
+      background: #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+      height: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 2px;
+    }
+    .bar-pre {
+      height: 6px;
+      background: var(--slate);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+    .bar-post {
+      height: 6px;
+      background: var(--primary);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+    .legend {
+      display: flex;
+      gap: 16px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .hidden { display: none; }
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.1rem; }
+      th, td { padding: 8px; font-size: 0.82rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Alkol Bağımlılığı ve Hemşirelik Yaklaşımı</h1>
+        <p>Ön Test — Eğitim — Son Test &amp; Genel Durum Değerlendirme Sistemi</p>
+      </div>
+    </header>
+
+    <div class="nav-tabs" id="navTabs">
+      <button class="nav-btn active" data-view="pre" onclick="switchView('pre')">1. Ön Test (Sunum Öncesi)</button>
+      <button class="nav-btn" data-view="post" onclick="switchView('post')">2. Son Test (Sunum Sonrası)</button>
+      <button class="nav-btn" data-view="dashboard" onclick="switchView('dashboard')">3. Genel Durum &amp; QR Paneli</button>
+    </div>
+
+    <!-- PRE-TEST VIEW -->
+    <section id="view-pre" class="card">
+      <h2>Ön Test — Bilgi Düzeyi Ölçümü (8 Soru)</h2>
+      <p class="subtitle">Sunuma başlamadan önce soruları yanıtlayın. Doğru cevaplar son test tamamlandıktan sonra paylaşılacaktır.</p>
+      <div class="input-group">
+        <label for="pre-user">Rumuz veya Öğrenci Kodu (İsteğe bağlı)</label>
+        <input type="text" id="pre-user" placeholder="Örn: OGR-42" />
+      </div>
+      <div id="pre-questions"></div>
+      <button class="btn btn-primary" onclick="submitQuiz('pre')">Ön Testi Gönder</button>
+      <div id="pre-result"></div>
+    </section>
+
+    <!-- POST-TEST VIEW -->
+    <section id="view-post" class="card hidden">
+      <h2>Son Test — Sunum Sonrası Değerlendirme (8 Soru)</h2>
+      <p class="subtitle">Anlatım, role-play ve demonstrasyon uygulamalarının ardından soruları tekrar yanıtlayın.</p>
+      <div class="input-group">
+        <label for="post-user">Rumuz veya Öğrenci Kodu (İsteğe bağlı)</label>
+        <input type="text" id="post-user" placeholder="Örn: OGR-42" />
+      </div>
+      <div id="post-questions"></div>
+      <button class="btn btn-primary" onclick="submitQuiz('post')">Son Testi Gönder ve Sonucumu Gör</button>
+      <div id="post-result"></div>
+    </section>
+
+    <!-- DASHBOARD VIEW -->
+    <section id="view-dashboard" class="hidden">
+      <div class="card">
+        <h2>QR Kod Erişimi (Öğrenci Telefonları İçin)</h2>
+        <p class="subtitle">Sayfa internette yayına alındığında aşağıdaki QR kodlar doğrudan ilgili test ekranını açar.</p>
+        <div class="qr-grid">
+          <div class="qr-box">
+            <h3>Ön Test QR Kodu</h3>
+            <div class="qr-holder" id="qr-pre"></div>
+            <div class="qr-url" id="url-pre"></div>
+          </div>
+          <div class="qr-box">
+            <h3>Son Test QR Kodu</h3>
+            <div class="qr-holder" id="qr-post"></div>
+            <div class="qr-url" id="url-post"></div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-secondary" onclick="loadDemoData()">Demo Verisi Yükle (75 Kişi)</button>
+          <button class="btn btn-danger" onclick="resetAllData()">Tüm Verileri Sıfırla</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Genel Durum — Ön Test vs. Son Test Karşılaştırması</h2>
+        <p class="subtitle">Sınıf genelindeki ortalama başarı ve soru bazlı doğru cevaplama oranları.</p>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Ön Test Katılım / Ortalama</div>
+            <div class="kpi-value" id="kpi-pre-pct">%0.0</div>
+            <div class="kpi-sub" id="kpi-pre-count">0 katılımcı</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Son Test Katılım / Ortalama</div>
+            <div class="kpi-value" id="kpi-post-pct">%0.0</div>
+            <div class="kpi-sub" id="kpi-post-count">0 katılımcı</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Genel Bilgi Artışı</div>
+            <div class="kpi-value" id="kpi-diff">+%0.0</div>
+            <div class="kpi-sub">Ön Test → Son Test Farkı</div>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th class="center">Soru</th>
+                <th>Alt Başlık</th>
+                <th>Soru Özeti</th>
+                <th class="center">Ön Test Doğru</th>
+                <th class="center">Son Test Doğru</th>
+                <th class="center">Değişim</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="chart-wrap">
+          <h3 style="font-size:1rem; color:var(--primary); margin-bottom:8px;">Soru Bazlı Gelişim Grafiği</h3>
+          <div class="legend">
+            <span><i class="dot" style="background:var(--slate)"></i> Ön Test (%)</span>
+            <span><i class="dot" style="background:var(--primary)"></i> Son Test (%)</span>
+          </div>
+          <div id="bar-chart"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        id: "S1",
+        topic: "Tarama & Değerlendirme",
+        summary: "AUDIT ölçeğinin temel kullanım amacı",
+        question: "1. AUDIT ölçeğinin temel kullanım amacı hangisidir?",
+        options: [
+          "A) Mevcut yoksunluğun şiddetini ölçmek",
+          "B) Alkol kullanımını ve ilişkili sorunları taramak",
+          "C) Karaciğer hasarını görüntülemek",
+          "D) Nöbet riskini tedavi etmek"
+        ],
+        correct: 1,
+        explanation: "AUDIT, riskli veya zararlı alkol kullanımını erken dönemde taramak için kullanılır; mevcut yoksunluk şiddeti CIWA-Ar ile değerlendirilir."
+      },
+      {
+        id: "S2",
+        topic: "Yoksunluk & Değerlendirme",
+        summary: "Yoksunluk belirtilerinin şiddetini değerlendiren ölçek",
+        question: "2. Alkol kullanım bozukluğu olan hastada yoksunluk belirtilerinin şiddetini değerlendirmek için hangi ölçek kullanılır?",
+        options: [
+          "A) CIWA-Ar",
+          "B) AUDIT-C",
+          "C) PAWSS",
+          "D) CAGE"
+        ],
+        correct: 0,
+        explanation: "CIWA-Ar, hemşirenin hastadaki tremor, terleme, anksiyete ve ajitasyon gibi yoksunluk bulgularını nesnel izleyip tedavi ihtiyacını belirlemesini sağlar."
+      },
+      {
+        id: "S3",
+        topic: "Yoksunluk Süreci",
+        summary: "Alkol yoksunluk belirtilerinin başlangıç zamanı",
+        question: "3. Alkol yoksunluk belirtileri genellikle alkolün kesilmesinden sonra ne zaman başlar?",
+        options: [
+          "A) 5–7 gün",
+          "B) 48–72 saat",
+          "C) 2–3 hafta",
+          "D) İlk 6–24 saat"
+        ],
+        correct: 3,
+        explanation: "Erken yoksunluk belirtileri son içkiden sonraki ilk 6–24 saat içinde başlar; servise yatan hastalarda ilk 24 saat yakın klinik gözlem kritiktir."
+      },
+      {
+        id: "S4",
+        topic: "Nörobiyoloji / Etiyoloji",
+        summary: "Ani kesilmede MSS aşırı uyarılma mekanizması",
+        question: "4. Uzun süreli alkol kullanımı aniden kesildiğinde merkezi sinir sisteminde gelişen aşırı uyarılmanın temel nedeni hangisidir?",
+        options: [
+          "A) GABA baskılamasının azalması ve glutamat etkinliğinin baskınlaşması",
+          "B) GABA etkinliğinin sürekli artması",
+          "C) Glutamat etkinliğinin tamamen durması",
+          "D) Dopamin üretiminin tamamen kesilmesi"
+        ],
+        correct: 0,
+        explanation: "İnhibitör GABA etkisi azalırken eksitatör glutamat etkinliği baskınlaşır; bu durum ajitasyon, hipertansiyon, nöbet ve delirium tremens riskini doğurur."
+      },
+      {
+        id: "S5",
+        topic: "Akut Etkiler",
+        summary: "Kısa sürede fazla alkol tüketimiyle gelişen akut tablo",
+        question: "5. Kısa sürede fazla miktarda alkol tüketilmesi sonucunda gelişen akut tablo hangisidir?",
+        options: [
+          "A) Alkol yoksunluğu",
+          "B) Akut alkol intoksikasyonu",
+          "C) Wernicke ensefalopatisi",
+          "D) Karaciğer sirozu"
+        ],
+        correct: 1,
+        explanation: "Akut alkol intoksikasyonunda hava yolu güvenliği, aspirasyon önlemleri, bilinç düzeyi ve hipoglisemi/hipotermi izlemi temel hemşirelik öncelikleridir."
+      },
+      {
+        id: "S6",
+        topic: "Karaciğer Etkileri",
+        summary: "Erken evrede görülen ve bırakınca gerileyebilen durum",
+        question: "6. Alkol kullanımına bağlı karaciğer hastalıklarının erken evresinde görülen ve alkol bırakıldığında gerileyebilen durum hangisidir?",
+        options: [
+          "A) Siroz",
+          "B) Karaciğer yağlanması",
+          "C) Karaciğer kanseri",
+          "D) Özofagus kanaması"
+        ],
+        correct: 1,
+        explanation: "Karaciğer yağlanması (hepatik steatoz) erken evrede alkolün bırakılması ve uygun beslenme desteğiyle geri dönebilir; hasta eğitiminde önemli bir motivasyon kaynağıdır."
+      },
+      {
+        id: "S7",
+        topic: "Karaciğer Etkileri",
+        summary: "Karaciğer sirozunda görüntülemede beklenen bulgu",
+        question: "7. Karaciğer sirozunda görüntülemede beklenen temel bulgu hangisidir?",
+        options: [
+          "A) Büyümüş ve tamamen düzgün karaciğer",
+          "B) Küçülmüş ve nodüllü karaciğer",
+          "C) Normal karaciğer yapısı",
+          "D) Yalnızca safra kesesinde büyüme"
+        ],
+        correct: 1,
+        explanation: "İleri evre sirozda fibrozis ve rejeneratif nodüller nedeniyle karaciğer küçülür ve nodüler görünüm alır; asit, kanama ve hepatik ensefalopati riski artar."
+      },
+      {
+        id: "S8",
+        topic: "Tedavi & Hemşirelik İzlemi",
+        summary: "Bırakma sonrası ayık kalmayı destekleyen ilaç",
+        question: "8. Alkol bırakıldıktan sonra ayık kalmayı destekleyen ilaç hangisidir?",
+        options: [
+          "A) Akamprosate",
+          "B) Diazepam",
+          "C) Lorazepam",
+          "D) Disülfiram"
+        ],
+        correct: 0,
+        explanation: "Akamprosate alkol bırakıldıktan sonra ayıklığın sürdürülmesini (relaps önlemeyi) destekler; diazepam/lorazepam akut yoksunlukta, disülfiram ise caydırıcı tedavide kullanılır."
+      }
+    ];
+
+    const STORAGE_KEY = "alkol_egitim_test_verileri_v1";
+
+    function getStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { pre: [], post: [] };
+    }
+
+    function saveStore(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function renderQuestions(mode) {
+      const container = document.getElementById(mode + "-questions");
+      container.innerHTML = QUESTIONS.map((q, qIdx) => `
+        <div class="question-box">
+          <div class="q-title"><span class="q-badge">${q.topic}</span> ${q.question}</div>
+          <div class="options">
+            ${q.options.map((opt, oIdx) => `
+              <label class="option-label">
+                <input type="radio" name="${mode}-q-${qIdx}" value="${oIdx}" />
+                <span>${opt}</span>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function submitQuiz(mode) {
+      const answers = [];
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        const checked = document.querySelector(`input[name="${mode}-q-${i}"]:checked`);
+        if (!checked) {
+          alert(`Lütfen ${i + 1}. soruyu yanıtlayın.`);
+          return;
+        }
+        answers.push(parseInt(checked.value, 10));
+      }
+
+      const user = (document.getElementById(mode + "-user").value || "").trim() || "Anonim";
+      let score = 0;
+      answers.forEach((ans, idx) => {
+        if (ans === QUESTIONS[idx].correct) score++;
+      });
+
+      const store = getStore();
+      store[mode].push({
+        user,
+        answers,
+        score,
+        timestamp: new Date().toISOString()
+      });
+      saveStore(store);
+
+      const resDiv = document.getElementById(mode + "-result");
+      if (mode === "pre") {
+        resDiv.innerHTML = `
+          <div class="alert alert-info">
+            <strong>Ön test yanıtlarınız kaydedildi!</strong><br/>
+            Sunum, role-play ve demonstrasyon uygulamaları tamamlandıktan sonra <strong>2. Son Test</strong> sekmesinden değerlendirmeye katılabilirsiniz.
+          </div>
+        `;
+      } else {
+        const pct = ((score / QUESTIONS.length) * 100).toFixed(1);
+        resDiv.innerHTML = `
+          <div class="alert alert-success">
+            <strong>Son Test Tamamlandı!</strong> Toplam Puanınız: <strong>${score} / ${QUESTIONS.length} (%${pct})</strong>
+          </div>
+          ${QUESTIONS.map((q, idx) => {
+            const isOk = answers[idx] === q.correct;
+            return `
+              <div class="review-item ${isOk ? "correct" : "wrong"}">
+                <strong>${q.question}</strong><br/>
+                <span>Sizin Yanıtınız: ${q.options[answers[idx]]} ${isOk ? "✅" : "❌"}</span><br/>
+                ${!isOk ? `<span>Doğru Yanıt: <strong>${q.options[q.correct]}</strong></span><br/>` : ""}
+                <small style="color:var(--muted);">${q.explanation}</small>
+              </div>
+            `;
+          }).join("")}
+        `;
+      }
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const store = getStore();
+      const preList = store.pre || [];
+      const postList = store.post || [];
+
+      const preCount = preList.length;
+      const postCount = postList.length;
+
+      const preAvgPct = preCount
+        ? (preList.reduce((acc, item) => acc + item.score, 0) / (preCount * QUESTIONS.length)) * 100
+        : 0;
+      const postAvgPct = postCount
+        ? (postList.reduce((acc, item) => acc + item.score, 0) / (postCount * QUESTIONS.length)) * 100
+        : 0;
+      const diffPct = postAvgPct - preAvgPct;
+
+      document.getElementById("kpi-pre-pct").textContent = `%${preAvgPct.toFixed(1)}`;
+      document.getElementById("kpi-pre-count").textContent = `${preCount} katılımcı`;
+      document.getElementById("kpi-post-pct").textContent = `%${postAvgPct.toFixed(1)}`;
+      document.getElementById("kpi-post-count").textContent = `${postCount} katılımcı`;
+      document.getElementById("kpi-diff").textContent = `${diffPct >= 0 ? "+" : ""}%${diffPct.toFixed(1)}`;
+
+      const tbody = document.getElementById("comparison-tbody");
+      const chartDiv = document.getElementById("bar-chart");
+      let rowsHtml = "";
+      let barsHtml = "";
+
+      QUESTIONS.forEach((q, idx) => {
+        const preCorrect = preList.filter(item => item.answers[idx] === q.correct).length;
+        const postCorrect = postList.filter(item => item.answers[idx] === q.correct).length;
+
+        const preQ = preCount ? (preCorrect / preCount) * 100 : 0;
+        const postQ = postCount ? (postCorrect / postCount) * 100 : 0;
+        const delta = postQ - preQ;
+
+        rowsHtml += `
+          <tr>
+            <td class="center"><strong>${q.id}</strong></td>
+            <td>${q.topic}</td>
+            <td>${q.summary}</td>
+            <td class="center">%${preQ.toFixed(1)}</td>
+            <td class="center">%${postQ.toFixed(1)}</td>
+            <td class="center"><span class="badge-up">${delta >= 0 ? "+" : ""}%${delta.toFixed(1)}</span></td>
+          </tr>
+        `;
+
+        barsHtml += `
+          <div class="bar-row">
+            <div class="bar-header">
+              <span>${q.id} — ${q.summary}</span>
+              <span>Ön: %${preQ.toFixed(0)} → Son: %${postQ.toFixed(0)}</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-pre" style="width:${preQ.toFixed(1)}%"></div>
+              <div class="bar-post" style="width:${postQ.toFixed(1)}%"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      tbody.innerHTML = rowsHtml;
+      chartDiv.innerHTML = barsHtml;
+    }
+
+    function generateQRCodes() {
+      const baseUrl = window.location.href.split("?")[0];
+      const preUrl = baseUrl + "?mode=pre";
+      const postUrl = baseUrl + "?mode=post";
+
+      document.getElementById("url-pre").textContent = preUrl;
+      document.getElementById("url-post").textContent = postUrl;
+
+      const qrPreEl = document.getElementById("qr-pre");
+      const qrPostEl = document.getElementById("qr-post");
+      qrPreEl.innerHTML = "";
+      qrPostEl.innerHTML = "";
+
+      if (typeof QRCode !== "undefined") {
+        new QRCode(qrPreEl, { text: preUrl, width: 150, height: 150, colorDark: "#1f4e5f", colorLight: "#ffffff" });
+        new QRCode(qrPostEl, { text: postUrl, width: 150, height: 150, colorDark: "#1f4e5f", colorLight: "#ffffff" });
+      }
+    }
+
+    function loadDemoData() {
+      const preRates = [0.44, 0.36, 0.32, 0.28, 0.56, 0.48, 0.40, 0.30];
+      const postRates = [0.92, 0.88, 0.85, 0.81, 0.95, 0.91, 0.87, 0.84];
+
+      const makeBatch = (rates, prefix) => {
+        const list = [];
+        for (let i = 1; i <= 75; i++) {
+          const answers = QUESTIONS.map((q, qIdx) => {
+            if (Math.random() < rates[qIdx]) return q.correct;
+            const wrongChoices = [0, 1, 2, 3].filter(c => c !== q.correct);
+            return wrongChoices[Math.floor(Math.random() * wrongChoices.length)];
+          });
+          const score = answers.reduce((acc, a, idx) => acc + (a === QUESTIONS[idx].correct ? 1 : 0), 0);
+          list.push({ user: `${prefix}-${i}`, answers, score, timestamp: new Date().toISOString() });
+        }
+        return list;
+      };
+
+      saveStore({
+        pre: makeBatch(preRates, "ON"),
+        post: makeBatch(postRates, "SON")
+      });
+      renderDashboard();
+    }
+
+    function resetAllData() {
+      saveStore({ pre: [], post: [] });
+      renderDashboard();
+    }
+
+    function switchView(view) {
+      ["pre", "post", "dashboard"].forEach(v => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== view);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === view);
+      });
+      if (view === "dashboard") {
+        renderDashboard();
+        generateQRCodes();
+      }
+    }
+
+    // Init
+    renderQuestions("pre");
+    renderQuestions("post");
+    renderDashboard();
+
+    const params = new URLSearchParams(window.location.search);
+    const initialMode = params.get("mode");
+    if (initialMode === "post") {
+      switchView("post");
+    } else if (initialMode === "dashboard") {
+      switchView("dashboard");
+    } else {
+      switchView("pre");
+    }
+  </script>
+</body>
+</html>
